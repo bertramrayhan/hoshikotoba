@@ -29,7 +29,7 @@ class AppTheme {
         ),
         bodyMedium: TextStyle(fontSize: 14, color: AppColors.textMuted),
         labelSmall: TextStyle(
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           color: AppColors.textMuted,
           letterSpacing: 1.2,

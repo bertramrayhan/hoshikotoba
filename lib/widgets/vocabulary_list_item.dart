@@ -1,0 +1,62 @@
+import 'package:hoshikotoba/theme/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
+
+class VocabularyListItem extends StatelessWidget {
+  const VocabularyListItem({
+    super.key,
+    required this.word,
+    required this.meaning,
+    this.isTarget = false,
+  });
+
+  final String word;
+  final String meaning;
+  final bool isTarget;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Divider(),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        word,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (isTarget) ...[
+                        SizedBox(width: 6),
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: AppColors.targetPink,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  SizedBox(height: 2),
+                  Text(meaning, style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
+              Icon(Icons.bookmark_outline, color: AppColors.textMuted),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 class AppColors {
   AppColors._();
 
-  static const Color backgroundTop = Color(0xFF14142B);
-  static const Color backgroundBottom = Color(0xFF0E0E1A);
-  static const Color surface = Color(0xFF1C1C2E);
+  static const Color backgroundTop = Color(0xFF1A1A36);
+  static const Color backgroundBottom = Color(0xFF0C0C16);
+  static const Color surface = Color(0xFF222238);
   static const Color accent = Color(0xFFA5B4FC);
   static const Color targetPink = Color(0xFFF9A8D4);
   static const Color textPrimary = Color(0xFFFFFFFF);

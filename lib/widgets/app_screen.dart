@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:hoshikotoba/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AppBackground extends StatelessWidget {
-  const AppBackground({super.key, required this.child});
+class AppScreen extends StatelessWidget {
+  const AppScreen({super.key, required this.child});
 
   final Widget child;
 
@@ -22,10 +22,13 @@ class AppBackground extends StatelessWidget {
             ),
           ),
         ),
-        const Positioned.fill(
-          child: CustomPaint(painter: _StarPainter()),
+        const Positioned.fill(child: CustomPaint(painter: _StarPainter())),
+        SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 24, 16, 24),
+            child: child,
+          ),
         ),
-        child,
       ],
     );
   }
@@ -102,8 +105,7 @@ class _StarPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
         canvas.drawCircle(center, star.radius * 4, haloPaint);
       }
-      final paint = Paint()
-        ..color = star.color.withValues(alpha: star.opacity);
+      final paint = Paint()..color = star.color.withValues(alpha: star.opacity);
       canvas.drawCircle(center, star.radius, paint);
     }
 
@@ -127,7 +129,7 @@ class _StarPainter extends CustomPainter {
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
         colors: [
-          AppColors.accent.withValues(alpha: 0.10),
+          AppColors.accent.withValues(alpha: 0.16),
           AppColors.accent.withValues(alpha: 0),
         ],
       ).createShader(rect)

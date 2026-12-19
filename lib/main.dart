@@ -17,24 +17,46 @@ class App extends StatelessWidget {
       title: 'Hoshikotoba',
       theme: AppTheme.dark,
       debugShowCheckedModeBanner: false,
-      home: const HomePage(),
+      home: const MainPage(),
     );
   }
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class MainPage extends StatefulWidget {
+  const MainPage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<MainPage> createState() => MainPageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class MainPageState extends State<MainPage> {
+  int _currentIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       resizeToAvoidBottomInset: false,
-      body: Center(child: SettingsScreen()),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [HomeScreen(), AddWordScreen(), SettingsScreen()],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        destinations: [
+          NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),
+          NavigationDestination(icon: Icon(Icons.add), label: 'Tambah'),
+          NavigationDestination(
+            icon: Icon(Icons.settings),
+            label: 'Pengaturan',
+          ),
+        ],
+        onDestinationSelected: (value) {
+          setState(() {
+            _currentIndex = value;
+          });
+        },
+      ),
     );
   }
 }

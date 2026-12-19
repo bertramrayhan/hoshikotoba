@@ -40,6 +40,24 @@ class AppTheme {
         thickness: 1,
         space: 1,
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.backgroundTop,
+        labelTextStyle: WidgetStateTextStyle.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const TextStyle(fontSize: 12, color: AppColors.accent);
+          }
+
+          return const TextStyle(fontSize: 12, color: AppColors.textMuted);
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: AppColors.accent);
+          }
+
+          return const IconThemeData(color: AppColors.textMuted);
+        }),
+        indicatorColor: AppColors.accent.withValues(alpha: 0.25),
+      ),
     );
   }
 }

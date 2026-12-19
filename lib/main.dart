@@ -1,5 +1,6 @@
 import 'package:hoshikotoba/screens/add_word_screen.dart';
 import 'package:hoshikotoba/screens/home_screen.dart';
+import 'package:hoshikotoba/screens/settings_screen.dart';
 import 'package:hoshikotoba/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +34,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: Center(child: AddWordScreen()),
+      body: Center(child: SettingsScreen()),
     );
   }
 }

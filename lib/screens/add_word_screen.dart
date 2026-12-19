@@ -1,7 +1,7 @@
 import 'package:hoshikotoba/widgets/app_screen.dart';
 import 'package:hoshikotoba/widgets/gradient_button.dart';
 import 'package:hoshikotoba/widgets/labeled_dropdown_button.dart';
-import 'package:hoshikotoba/widgets/labeled_text_field.dart';
+import 'package:hoshikotoba/widgets/labeled_round_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hoshikotoba/theme/app_colors.dart';
 
@@ -30,11 +30,11 @@ class _AddWordScreenState extends State<AddWordScreen> {
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               SizedBox(height: 30),
-              LabeledTextField(
+              LabeledRoundTextField(
                 label: 'Kata Jepang',
                 hintText: 'Masukkan Kata Jepang',
               ),
-              LabeledTextField(label: 'Arti', hintText: 'Masukkan Arti'),
+              LabeledRoundTextField(label: 'Arti', hintText: 'Masukkan Arti'),
               LabeledDropdownButton(
                 label: 'Bab',
                 value: _selectedChapter,

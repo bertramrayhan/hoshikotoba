@@ -33,7 +33,7 @@ class GradientButton extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(24),
             onTap: () {},
             child: Center(child: Text(label, style: Theme.of(context).textTheme.titleMedium,)),
           ),

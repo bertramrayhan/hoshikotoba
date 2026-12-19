@@ -1,48 +1,65 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hoshikotoba/theme/app_colors.dart';
 
-class LabeledTextField extends StatelessWidget {
+class LabeledTextField extends StatefulWidget {
   const LabeledTextField({
     super.key,
     required this.label,
     required this.hintText,
+    this.isPassword = false,
   });
 
   final String label;
   final String hintText;
+  final bool isPassword;
+
+  @override
+  State<LabeledTextField> createState() => _LabeledTextFieldState();
+}
+
+class _LabeledTextFieldState extends State<LabeledTextField> {
+  bool _obscured = true;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label),
-        SizedBox(height: 12),
+        Text(widget.label, style: Theme.of(context).textTheme.titleMedium),
+        SizedBox(height: 8),
         TextField(
+          obscureText: _obscured && widget.isPassword,
           decoration: InputDecoration(
-            hintText: hintText,
+            hintText: widget.hintText,
             hintStyle: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 16,
             ),
-            filled: true,
-            fillColor: AppColors.surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: AppColors.outline),
+            border: UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.textMuted),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+            focusedBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: AppColors.accent),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: AppColors.outline),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.textMuted),
             ),
+            suffixIcon: widget.isPassword
+                ? IconButton(
+                    onPressed: () {
+                      setState(() {
+                        _obscured = !_obscured;
+                      });
+                    },
+                    icon: Icon(
+                      _obscured ? Icons.visibility : Icons.visibility_off,
+                      color: AppColors.textMuted,
+                    ),
+                  )
+                : null,
           ),
           onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         ),
-        SizedBox(height: 24),
       ],
     );
   }

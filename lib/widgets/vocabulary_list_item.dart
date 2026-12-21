@@ -7,11 +7,13 @@ class VocabularyListItem extends StatelessWidget {
     required this.word,
     required this.meaning,
     this.isTarget = false,
+    required this.onPressed,
   });
 
   final String word;
   final String meaning;
   final bool isTarget;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +54,10 @@ class VocabularyListItem extends StatelessWidget {
                   Text(meaning, style: Theme.of(context).textTheme.bodyMedium),
                 ],
               ),
-              Icon(Icons.bookmark_outline, color: AppColors.textMuted),
+              IconButton(
+                onPressed: onPressed,
+                icon: Icon(Icons.delete, color: AppColors.textMuted),
+              ),
             ],
           ),
         ),

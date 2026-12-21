@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hoshikotoba/models/vocabulary.dart';
 import 'package:hoshikotoba/providers/vocabulary_provider.dart';
 import 'package:hoshikotoba/widgets/app_screen.dart';
+import 'package:hoshikotoba/widgets/app_snackbar.dart';
 import 'package:hoshikotoba/widgets/vocabulary_list_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hoshikotoba/theme/app_colors.dart';
@@ -46,6 +47,64 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     return 'Bab ${listVocabularies[0].chapter}-${listVocabularies.last.chapter}';
+  }
+
+  Future<void> handleDeleteVocabulary(Vocabulary vocabulary) async {
+    try {
+      bool? confirmDelete = await confirmDeleteVocabulary(
+        context,
+        'Hapus kosakata?',
+        'Kosakata ${vocabulary.word}: ${vocabulary.meaning} akan dihapus permanen',
+      );
+
+      if (confirmDelete == true) {
+        await ref
+            .read(vocabularyProvider.notifier)
+            .removeVocabulary(vocabulary.id!);
+        if (mounted) {
+          showAppSnackBar(context, 'Kosakata berhasil dihapus', true);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        showAppSnackBar(context, 'Terjadi kesalahan: $e', false);
+      }
+    }
+  }
+
+  Future<bool?> confirmDeleteVocabulary(
+    BuildContext context,
+    String title,
+    String content,
+  ) {
+    return showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(title),
+          content: Text(content),
+          actions: [
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+              onPressed: () {
+                Navigator.of(dialogContext).pop(false);
+              },
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.targetPink,
+                textStyle: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              onPressed: () {
+                Navigator.of(dialogContext).pop(true);
+              },
+              child: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -143,6 +202,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           word: item.word,
                           meaning: item.meaning,
                           isTarget: item.isTarget,
+                          onPressed: () => handleDeleteVocabulary(item),
                         ),
                     ],
                   );

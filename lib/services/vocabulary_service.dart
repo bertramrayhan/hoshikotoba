@@ -44,4 +44,14 @@ class VocabularyService {
 
     return data;
   }
+
+  Future<void> deleteVocabulary(int id) async {
+    final uri = Uri.parse('$baseUrl/words/$id');
+
+    final response = await http.delete(uri, headers: {'X-API-Key': apiKey});
+
+    if (response.statusCode != 200) {
+      throw Exception('Gagal menghapus kosakata: ${response.statusCode}');
+    }
+  }
 }

@@ -1,5 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hoshikotoba/models/vocabulary.dart';
-import 'package:hoshikotoba/services/vocabulary_service.dart';
+import 'package:hoshikotoba/providers/vocabulary_provider.dart';
 import 'package:hoshikotoba/widgets/app_screen.dart';
 import 'package:hoshikotoba/widgets/app_snackbar.dart';
 import 'package:hoshikotoba/widgets/gradient_button.dart';
@@ -7,16 +8,15 @@ import 'package:hoshikotoba/widgets/labeled_dropdown_button.dart';
 import 'package:hoshikotoba/widgets/labeled_round_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hoshikotoba/theme/app_colors.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-class AddWordScreen extends StatefulWidget {
+class AddWordScreen extends ConsumerStatefulWidget {
   const AddWordScreen({super.key});
 
   @override
-  State<AddWordScreen> createState() => _AddWordScreenState();
+  ConsumerState<AddWordScreen> createState() => _AddWordScreenState();
 }
 
-class _AddWordScreenState extends State<AddWordScreen> {
+class _AddWordScreenState extends ConsumerState<AddWordScreen> {
   bool _isTarget = false;
   int _selectedChapter = 1;
   bool _isSaving = false;
@@ -47,7 +47,7 @@ class _AddWordScreenState extends State<AddWordScreen> {
     };
   }
 
-  Future<void> addVocabulary() async {
+  Future<void> saveVocabulary() async {
     if (_formKey.currentState!.validate() && !_isSaving) {
       if (mounted) {
         setState(() {
@@ -64,15 +64,8 @@ class _AddWordScreenState extends State<AddWordScreen> {
         isTarget: _isTarget,
       );
 
-      final vocabularyService = VocabularyService(
-        baseUrl: dotenv.env['BASE_URL']!,
-        apiKey: dotenv.env['API_KEY']!,
-      );
-
       try {
-        final vocabulary = await vocabularyService.createVocabulary(
-          newVocabulary,
-        );
+        await ref.read(vocabularyProvider.notifier).addVocabulary(newVocabulary);
 
         if (mounted) {
           _formKey.currentState!.reset();
@@ -99,6 +92,7 @@ class _AddWordScreenState extends State<AddWordScreen> {
 
   @override
   Widget build(BuildContext context) {
+
     return AppScreen(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -167,7 +161,7 @@ class _AddWordScreenState extends State<AddWordScreen> {
           GradientButton(
             label: 'Simpan',
             isLoading: _isSaving,
-            onTap: addVocabulary,
+            onTap: saveVocabulary,
           ),
         ],
       ),

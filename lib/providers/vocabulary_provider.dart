@@ -15,6 +15,28 @@ class VocabularyNotifier extends AsyncNotifier<List<Vocabulary>> {
 
     return vocabularies;
   }
+
+  Future<void> addVocabulary(Vocabulary newVocabulary) async {
+    final vocabularyService = VocabularyService(
+      baseUrl: dotenv.env['BASE_URL']!,
+      apiKey: dotenv.env['API_KEY']!,
+    );
+
+    final vocabulary = await vocabularyService.createVocabulary(newVocabulary);
+
+    List<Vocabulary> listVocabularies = state.value ?? [];
+
+    List<Vocabulary> updatedListVocabularies = [...listVocabularies];
+    final int firstIndexBiggerChapter = updatedListVocabularies.indexWhere((item) => item.chapter > vocabulary.chapter);
+
+    if(firstIndexBiggerChapter == -1) {
+      updatedListVocabularies.add(vocabulary);
+    } else {
+      updatedListVocabularies.insert(firstIndexBiggerChapter, vocabulary);
+    }
+
+    state = AsyncData(updatedListVocabularies);
+  }
 }
 
 final vocabularyProvider =

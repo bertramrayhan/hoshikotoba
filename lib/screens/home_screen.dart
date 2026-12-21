@@ -1,63 +1,20 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hoshikotoba/models/vocabulary.dart';
-import 'package:hoshikotoba/services/vocabulary_service.dart';
+import 'package:hoshikotoba/providers/vocabulary_provider.dart';
 import 'package:hoshikotoba/widgets/app_screen.dart';
 import 'package:hoshikotoba/widgets/vocabulary_list_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hoshikotoba/theme/app_colors.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  List<Vocabulary> _listVocabularies = [];
-  bool _isLoading = true;
-  String _error = '';
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    loadVocabularies();
-  }
-
-  Future<void> loadVocabularies() async {
-    final vocabularyService = VocabularyService(
-      baseUrl: dotenv.env['BASE_URL']!,
-      apiKey: dotenv.env['API_KEY']!,
-    );
-
-    try {
-      final vocabularies = await vocabularyService.fetchVocabularies();
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _listVocabularies = vocabularies;
-        _error = '';
-      });
-    } catch (e) {
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _error = 'Gagal memuat kosakata: $e';
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
 
   List<List<Vocabulary>> groupingListVocabularies(
     List<Vocabulary> listVocabularies,
@@ -82,17 +39,24 @@ class _HomeScreenState extends State<HomeScreen> {
     return groupedListVocabularies;
   }
 
-  String get _chapterLabel {
-    if (_listVocabularies.isEmpty) return 'Belum ada Bab';
-    if (_listVocabularies[0].chapter == _listVocabularies.last.chapter)
-      return 'Bab ${_listVocabularies[0].chapter}';
+  String _chapterLabel(List<Vocabulary> listVocabularies) {
+    if (listVocabularies.isEmpty) return 'Belum ada Bab';
+    if (listVocabularies[0].chapter == listVocabularies.last.chapter) {
+      return 'Bab ${listVocabularies[0].chapter}';
+    }
 
-    return 'Bab ${_listVocabularies[0].chapter}-${_listVocabularies.last.chapter}';
+    return 'Bab ${listVocabularies[0].chapter}-${listVocabularies.last.chapter}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Vocabulary> filteredVocabularies = _listVocabularies.where((
+    final AsyncValue<List<Vocabulary>> vocabulariesAsync = ref.watch(
+      vocabularyProvider,
+    );
+
+    final List<Vocabulary> listVocabularies = vocabulariesAsync.value ?? [];
+
+    final List<Vocabulary> filteredVocabularies = listVocabularies.where((
       vocabulary,
     ) {
       final query = _query.toLowerCase().trim();
@@ -109,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Text('Kosakata', style: Theme.of(context).textTheme.headlineMedium),
           SizedBox(height: 6),
           Text(
-            '${_listVocabularies.length} kata · $_chapterLabel',
+            '${listVocabularies.length} kata · ${_chapterLabel(listVocabularies)}',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           SizedBox(height: 24),
@@ -144,16 +108,16 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
           SizedBox(height: 24),
-          if (_isLoading)
+          if (vocabulariesAsync.isLoading)
             const Center(child: CircularProgressIndicator())
-          else if (_error != '')
+          else if (vocabulariesAsync.hasError)
             Center(
               child: Text(
-                _error,
+                '${vocabulariesAsync.error}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             )
-          else
+          else if (vocabulariesAsync.hasValue)
             Expanded(
               child: ListView.separated(
                 itemBuilder: (context, index) {

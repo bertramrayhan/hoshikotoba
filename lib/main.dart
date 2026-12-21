@@ -4,6 +4,7 @@ import 'package:hoshikotoba/screens/settings_screen.dart';
 import 'package:hoshikotoba/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 void main() async {
   try {
     await dotenv.load(fileName: ".env");
@@ -11,7 +12,7 @@ void main() async {
     throw Exception('Error loading .env file: $e');
   }
 
-  runApp(const App());
+  runApp(const ProviderScope(child: App()));
 }
 
 class App extends StatelessWidget {

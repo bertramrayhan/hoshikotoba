@@ -9,7 +9,7 @@ class VocabularyService {
 
   VocabularyService({required this.baseUrl, required this.apiKey});
 
-  Future<List<List<Vocabulary>>> fetchVocabularies() async {
+  Future<List<Vocabulary>> fetchVocabularies() async {
     final uri = Uri.parse('$baseUrl/words');
 
     final response = await http.get(uri, headers: {'X-API-Key': apiKey});
@@ -24,22 +24,7 @@ class VocabularyService {
         .map((item) => Vocabulary.fromJson(item as Map<String, dynamic>))
         .toList();
 
-    if (listVocabularies.isEmpty) return [];
 
-    List<List<Vocabulary>> groupedListVocabularies = [];
-
-    List<Vocabulary> groupedVocabularies = [];
-    for (var vocabulary in listVocabularies) {
-      if (groupedVocabularies.isNotEmpty &&
-          groupedVocabularies[0].chapter != vocabulary.chapter) {
-        groupedListVocabularies.add(groupedVocabularies);
-        groupedVocabularies = [];
-      }
-
-      groupedVocabularies.add(vocabulary);
-    }
-
-    groupedListVocabularies.add(groupedVocabularies);
-    return groupedListVocabularies;
+    return listVocabularies;
   }
 }

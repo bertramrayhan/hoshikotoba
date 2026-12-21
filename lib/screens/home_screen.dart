@@ -14,10 +14,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List<List<Vocabulary>> _groupedListVocabularies = [];
-  int _totalVocabularies = 0;
+  List<Vocabulary> _listVocabularies = [];
   bool _isLoading = true;
   String _error = '';
+  String _query = '';
 
   @override
   void initState() {
@@ -40,12 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() {
         _isLoading = false;
-        _groupedListVocabularies = vocabularies;
+        _listVocabularies = vocabularies;
         _error = '';
-        _totalVocabularies = vocabularies.fold(
-          0,
-          (total, chapter) => total + chapter.length,
-        );
       });
     } catch (e) {
       if (!mounted) {
@@ -59,17 +55,42 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  List<List<Vocabulary>> groupingListVocabularies(List<Vocabulary> listVocabularies) {
+    List<List<Vocabulary>> groupedListVocabularies = [];
+
+    if (listVocabularies.isNotEmpty) {
+      List<Vocabulary> groupedVocabularies = [];
+      for (var vocabulary in listVocabularies) {
+        if (groupedVocabularies.isNotEmpty &&
+            groupedVocabularies[0].chapter != vocabulary.chapter) {
+          groupedListVocabularies.add(groupedVocabularies);
+          groupedVocabularies = [];
+        }
+
+        groupedVocabularies.add(vocabulary);
+      }
+
+      groupedListVocabularies.add(groupedVocabularies);
+    }
+
+    return groupedListVocabularies;
+  }
+
   String get _chapterLabel {
-    final chapterCount = _groupedListVocabularies.length;
+    if (_listVocabularies.isEmpty) return 'Belum ada Bab';
+    if (_listVocabularies[0].chapter == _listVocabularies.last.chapter) return 'Bab ${_listVocabularies[0].chapter}';
 
-    if (chapterCount == 0) return 'Belum ada Bab';
-    if (chapterCount == 1) return 'Bab 1';
-
-    return 'Bab 1-$chapterCount';
+    return 'Bab ${_listVocabularies[0].chapter}-${_listVocabularies.last.chapter}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final List<Vocabulary> filteredVocabularies = _listVocabularies.where((vocabulary) {
+      final query = _query.toLowerCase().trim();
+      return vocabulary.word.toLowerCase().contains(query) || vocabulary.meaning.toLowerCase().contains(query);
+    }).toList();
+    final List<List<Vocabulary>> groupedListVocabularies = groupingListVocabularies(filteredVocabularies);
+
     return AppScreen(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Text('Kosakata', style: Theme.of(context).textTheme.headlineMedium),
           SizedBox(height: 6),
           Text(
-            '$_totalVocabularies kata · $_chapterLabel',
+            '${_listVocabularies.length} kata · $_chapterLabel',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           SizedBox(height: 24),
@@ -105,6 +126,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+            onChanged: (value) {
+              setState(() {
+                _query = value;
+              });
+            },
           ),
           SizedBox(height: 24),
           if (_isLoading)
@@ -120,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: ListView.separated(
                 itemBuilder: (context, index) {
-                  final listChapter = _groupedListVocabularies[index];
+                  final listChapter = groupedListVocabularies[index];
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,10 +173,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
                 separatorBuilder: (context, index) {
-
-                  return SizedBox(height: 12,);
+                  return SizedBox(height: 12);
                 },
-                itemCount: _groupedListVocabularies.length,
+                itemCount: groupedListVocabularies.length,
               ),
             ),
         ],

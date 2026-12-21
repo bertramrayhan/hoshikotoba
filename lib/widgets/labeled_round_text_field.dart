@@ -6,10 +6,14 @@ class LabeledRoundTextField extends StatelessWidget {
     super.key,
     required this.label,
     required this.hintText,
+    required this.controller,
+    this.validator
   });
 
   final String label;
   final String hintText;
+  final TextEditingController controller;
+  final FormFieldValidator<String>? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +22,7 @@ class LabeledRoundTextField extends StatelessWidget {
       children: [
         Text(label),
         SizedBox(height: 12),
-        TextField(
+        TextFormField(
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: const TextStyle(
@@ -41,6 +45,8 @@ class LabeledRoundTextField extends StatelessWidget {
             ),
           ),
           onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+          controller: controller,
+          validator: validator,
         ),
         SizedBox(height: 24),
       ],

@@ -39,7 +39,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       setState(() {
-        _isLoading = false;
         _listVocabularies = vocabularies;
         _error = '';
       });
@@ -49,13 +48,20 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       setState(() {
-        _isLoading = false;
         _error = 'Gagal memuat kosakata: $e';
       });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
-  List<List<Vocabulary>> groupingListVocabularies(List<Vocabulary> listVocabularies) {
+  List<List<Vocabulary>> groupingListVocabularies(
+    List<Vocabulary> listVocabularies,
+  ) {
     List<List<Vocabulary>> groupedListVocabularies = [];
 
     if (listVocabularies.isNotEmpty) {
@@ -78,18 +84,23 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String get _chapterLabel {
     if (_listVocabularies.isEmpty) return 'Belum ada Bab';
-    if (_listVocabularies[0].chapter == _listVocabularies.last.chapter) return 'Bab ${_listVocabularies[0].chapter}';
+    if (_listVocabularies[0].chapter == _listVocabularies.last.chapter)
+      return 'Bab ${_listVocabularies[0].chapter}';
 
     return 'Bab ${_listVocabularies[0].chapter}-${_listVocabularies.last.chapter}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Vocabulary> filteredVocabularies = _listVocabularies.where((vocabulary) {
+    final List<Vocabulary> filteredVocabularies = _listVocabularies.where((
+      vocabulary,
+    ) {
       final query = _query.toLowerCase().trim();
-      return vocabulary.word.toLowerCase().contains(query) || vocabulary.meaning.toLowerCase().contains(query);
+      return vocabulary.word.toLowerCase().contains(query) ||
+          vocabulary.meaning.toLowerCase().contains(query);
     }).toList();
-    final List<List<Vocabulary>> groupedListVocabularies = groupingListVocabularies(filteredVocabularies);
+    final List<List<Vocabulary>> groupedListVocabularies =
+        groupingListVocabularies(filteredVocabularies);
 
     return AppScreen(
       child: Column(

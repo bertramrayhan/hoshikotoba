@@ -24,7 +24,24 @@ class VocabularyService {
         .map((item) => Vocabulary.fromJson(item as Map<String, dynamic>))
         .toList();
 
-
     return listVocabularies;
+  }
+
+  Future<Vocabulary> createVocabulary(Vocabulary vocabulary) async {
+    final uri = Uri.parse('$baseUrl/words');
+
+    final response = await http.post(
+      uri,
+      body: jsonEncode(vocabulary.toJson()),
+      headers: {'X-API-Key': apiKey, 'Content-Type': 'application/json'},
+    );
+
+    if (response.statusCode != 201) {
+      throw Exception('Gagal menambahkan kosakata: ${response.statusCode}');
+    }
+
+    final Vocabulary data = Vocabulary.fromJson(jsonDecode(response.body));
+
+    return data;
   }
 }

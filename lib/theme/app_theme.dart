@@ -58,6 +58,14 @@ class AppTheme {
         }),
         indicatorColor: AppColors.accent.withValues(alpha: 0.25),
       ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.surface,
+        contentTextStyle: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.outline)),
+        insetPadding: EdgeInsets.fromLTRB(16, 0, 16, 96),
+        elevation: 6,
+      ),
     );
   }
 }

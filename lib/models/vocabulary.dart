@@ -1,12 +1,12 @@
 class Vocabulary {
-  final int id;
+  final int? id;
   final String word, meaning;
   final String? reading, note;
   final int chapter;
   final bool isTarget;
 
   Vocabulary({
-    required this.id,
+    this.id,
     required this.word,
     this.reading,
     required this.meaning,
@@ -25,5 +25,16 @@ class Vocabulary {
       isTarget: json['is_target'],
       note: json['note'],
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'word': word,
+      'reading': reading,
+      'meaning': meaning,
+      'chapter': chapter,
+      'is_target': isTarget,
+      'note': note
+    };
   }
 }

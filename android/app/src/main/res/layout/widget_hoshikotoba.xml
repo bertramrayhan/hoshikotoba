@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:layout_width="92dp"
+        android:layout_height="54dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="16dp"
+        android:src="@drawable/widget_constellation" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="12dp"
+        android:layout_marginStart="20dp"
+        android:src="@drawable/widget_moon" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="30dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/widget_chapter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="BAB 6"
+            android:textColor="#A5B4FC"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.25" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="2dp">
+
+            <TextView
+                android:id="@+id/widget_word"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="でんしゃ"
+                android:textColor="#FFFFFF"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/widget_target_dot"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:layout_marginStart="10dp"
+                android:src="@drawable/widget_target_dot" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="44dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="8dp"
+            android:background="#A5B4FC" />
+
+        <TextView
+            android:id="@+id/widget_meaning"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="kereta listrik/komuter"
+            android:textColor="#C9C9DE"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_star"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="12dp"
+        android:text="✦"
+        android:textColor="#F9A8D4"
+        android:textSize="15sp" />
+</FrameLayout>

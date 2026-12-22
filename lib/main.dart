@@ -2,15 +2,12 @@ import 'package:hoshikotoba/screens/add_word_screen.dart';
 import 'package:hoshikotoba/screens/home_screen.dart';
 import 'package:hoshikotoba/screens/settings_screen.dart';
 import 'package:hoshikotoba/theme/app_theme.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-void main() async {
-  try {
-    await dotenv.load(fileName: ".env");
-  } catch (e) {
-    throw Exception('Error loading .env file: $e');
-  }
+
+Future<void> main() async {
+  await initializeDateFormatting('id_ID');
 
   runApp(const ProviderScope(child: App()));
 }

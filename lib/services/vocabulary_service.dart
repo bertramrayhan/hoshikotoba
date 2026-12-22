@@ -21,7 +21,7 @@ class VocabularyService {
     final List<dynamic> data = jsonDecode(response.body);
 
     List<Vocabulary> listVocabularies = data
-        .map((item) => Vocabulary.fromJson(item as Map<String, dynamic>))
+        .map((item) => Vocabulary.fromJson(item))
         .toList();
 
     return listVocabularies;

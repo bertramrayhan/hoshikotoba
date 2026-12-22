@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hoshikotoba/models/vocabulary.dart';
+import 'package:hoshikotoba/models/vocabulary_cache.dart';
 import 'package:hoshikotoba/services/settings_service.dart';
 import 'package:hoshikotoba/services/vocabulary_service.dart';
+import 'package:hoshikotoba/services/vocabulary_storage_service.dart';
 
-class VocabularyNotifier extends AsyncNotifier<List<Vocabulary>> {
+class VocabularyNotifier extends AsyncNotifier<VocabularyCache> {
   final SettingsService settingsService = SettingsService();
+  final vocabularyStorageService = VocabularyStorageService();
 
   Future<VocabularyService> createVocabularyService() async {
     final baseUrl = await settingsService.getBaseUrl();
@@ -14,12 +17,29 @@ class VocabularyNotifier extends AsyncNotifier<List<Vocabulary>> {
   }
 
   @override
-  Future<List<Vocabulary>> build() async {
+  Future<VocabularyCache> build() async {
+    VocabularyCache? vocabulariesCache = await vocabularyStorageService
+        .loadVocabularyCache();
+
+    if (vocabulariesCache == null) {
+      vocabulariesCache = await syncVocabularies();
+    }
+
+    return vocabulariesCache;
+  }
+
+  Future<VocabularyCache> syncVocabularies() async {
     final vocabularyService = await createVocabularyService();
 
     final vocabularies = await vocabularyService.fetchVocabularies();
 
-    return vocabularies;
+    final vocabularyCache = await vocabularyStorageService.saveVocabularies(
+      vocabularies,
+    );
+
+    state = AsyncData(vocabularyCache);
+
+    return vocabularyCache;
   }
 
   Future<void> addVocabulary(Vocabulary newVocabulary) async {
@@ -27,7 +47,11 @@ class VocabularyNotifier extends AsyncNotifier<List<Vocabulary>> {
 
     final vocabulary = await vocabularyService.createVocabulary(newVocabulary);
 
-    List<Vocabulary> listVocabularies = state.value ?? [];
+    VocabularyCache? vocabularyCache = state.value;
+
+    if (vocabularyCache == null) return;
+
+    List<Vocabulary> listVocabularies = vocabularyCache.vocabularies;
 
     List<Vocabulary> updatedListVocabularies = [...listVocabularies];
     final int firstIndexBiggerChapter = updatedListVocabularies.indexWhere(
@@ -40,7 +64,10 @@ class VocabularyNotifier extends AsyncNotifier<List<Vocabulary>> {
       updatedListVocabularies.insert(firstIndexBiggerChapter, vocabulary);
     }
 
-    state = AsyncData(updatedListVocabularies);
+    VocabularyCache newVocabularyCache = await vocabularyStorageService
+        .saveVocabularies(updatedListVocabularies);
+
+    state = AsyncData(newVocabularyCache);
   }
 
   Future<void> removeVocabulary(int id) async {
@@ -48,16 +75,23 @@ class VocabularyNotifier extends AsyncNotifier<List<Vocabulary>> {
 
     await vocabularyService.deleteVocabulary(id);
 
-    List<Vocabulary> listVocabularies = state.value ?? [];
+    VocabularyCache? vocabularyCache = state.value;
+
+    if (vocabularyCache == null) return;
+
+    List<Vocabulary> listVocabularies = vocabularyCache.vocabularies;
 
     List<Vocabulary> updatedListVocabularies = [...listVocabularies];
     updatedListVocabularies.removeWhere((item) => item.id == id);
 
-    state = AsyncData(updatedListVocabularies);
+    VocabularyCache newVocabularyCache = await vocabularyStorageService
+        .saveVocabularies(updatedListVocabularies);
+
+    state = AsyncData(newVocabularyCache);
   }
 }
 
 final vocabularyProvider =
-    AsyncNotifierProvider<VocabularyNotifier, List<Vocabulary>>(() {
+    AsyncNotifierProvider<VocabularyNotifier, VocabularyCache>(() {
       return VocabularyNotifier();
     });

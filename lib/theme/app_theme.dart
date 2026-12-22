@@ -70,7 +70,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: AppColors.outline),
         ),
-        insetPadding: EdgeInsets.fromLTRB(16, 0, 16, 96),
+        insetPadding: EdgeInsets.fromLTRB(16, 0, 16, 24),
         elevation: 6,
       ),
       dialogTheme: DialogThemeData(

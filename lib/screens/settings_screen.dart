@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hoshikotoba/models/vocabulary_cache.dart';
 import 'package:hoshikotoba/providers/vocabulary_provider.dart';
 import 'package:hoshikotoba/services/settings_service.dart';
 import 'package:hoshikotoba/widgets/app_screen.dart';
@@ -6,6 +7,7 @@ import 'package:hoshikotoba/widgets/app_snackbar.dart';
 import 'package:hoshikotoba/widgets/gradient_button.dart';
 import 'package:hoshikotoba/widgets/labeled_text_field.dart';
 import 'package:hoshikotoba/widgets/widget_settings_row.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hoshikotoba/theme/app_colors.dart';
 
@@ -18,6 +20,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _isSaving = false;
+  bool _isSyncing = false;
+
+  final formatter = DateFormat('d MMM yyyy, HH.mm', 'id_ID');
 
   final SettingsService settingsService = SettingsService();
   final TextEditingController baseUrlController = TextEditingController();
@@ -89,8 +94,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> handleSyncVocabularies() async {
+    try {
+      if (mounted) {
+        setState(() {
+          _isSyncing = true;
+        });
+      }
+
+      await ref.read(vocabularyProvider.notifier).syncVocabularies();
+
+      if (mounted) {
+        setState(() {
+          _isSyncing = false;
+        });
+
+        showAppSnackBar(context, 'Sinkronisasi berhasil', true);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isSyncing = false;
+        });
+        showAppSnackBar(context, 'Sinkronisasi gagal: $e', false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final AsyncValue<VocabularyCache> vocabularyCacheAsync = ref.watch(
+      vocabularyProvider,
+    );
+
+    final VocabularyCache? vocabularyCache = vocabularyCacheAsync.value;
+
     return AppScreen(
       child: SingleChildScrollView(
         child: Column(
@@ -132,7 +170,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             SizedBox(height: 30),
             OutlinedButton(
-              onPressed: () {},
+              onPressed: handleSyncVocabularies,
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.accent,
                 side: BorderSide(color: AppColors.accent),
@@ -145,16 +183,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.sync, color: AppColors.accent),
-                  SizedBox(width: 6),
-                  Text('Sinkron Sekarang'),
+                  if (_isSyncing)
+                    CircularProgressIndicator(color: AppColors.textPrimary)
+                  else ...[
+                    Icon(Icons.sync, color: AppColors.accent),
+                    SizedBox(width: 6),
+                    Text('Sinkron Sekarang'),
+                  ],
                 ],
               ),
             ),
             SizedBox(height: 12),
             Center(
               child: Text(
-                'Terakhir sinkron hari ini 08.30',
+                'Terakhir sinkron ${vocabularyCache != null ? formatter.format(vocabularyCache.syncedAt) : 'Tidak diketahui'}',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),

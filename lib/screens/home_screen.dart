@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hoshikotoba/models/vocabulary.dart';
+import 'package:hoshikotoba/models/vocabulary_cache.dart';
 import 'package:hoshikotoba/providers/vocabulary_provider.dart';
 import 'package:hoshikotoba/widgets/app_screen.dart';
 import 'package:hoshikotoba/widgets/app_snackbar.dart';
@@ -109,11 +110,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<List<Vocabulary>> vocabulariesAsync = ref.watch(
+    final AsyncValue<VocabularyCache> vocabularyCacheAsync = ref.watch(
       vocabularyProvider,
     );
 
-    final List<Vocabulary> listVocabularies = vocabulariesAsync.value ?? [];
+    final VocabularyCache? vocabularyCache = vocabularyCacheAsync.value;
+
+    List<Vocabulary> listVocabularies;
+    if (vocabularyCache != null) {
+      listVocabularies = vocabularyCache.vocabularies;
+    } else {
+      listVocabularies = [];
+    }
 
     final List<Vocabulary> filteredVocabularies = listVocabularies.where((
       vocabulary,
@@ -167,16 +175,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             },
           ),
           SizedBox(height: 24),
-          if (vocabulariesAsync.isLoading)
+          if (vocabularyCacheAsync.isLoading)
             const Center(child: CircularProgressIndicator())
-          else if (vocabulariesAsync.hasError)
+          else if (vocabularyCacheAsync.hasError)
             Center(
               child: Text(
-                '${vocabulariesAsync.error}',
+                '${vocabularyCacheAsync.error}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             )
-          else if (vocabulariesAsync.hasValue)
+          else if (vocabularyCacheAsync.hasValue)
             Expanded(
               child: ListView.separated(
                 itemBuilder: (context, index) {

@@ -185,42 +185,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             )
           else if (vocabularyCacheAsync.hasValue)
-            Expanded(
-              child: ListView.separated(
-                itemBuilder: (context, index) {
-                  final listChapter = groupedListVocabularies[index];
+            if (groupedListVocabularies.isNotEmpty)
+              Expanded(
+                child: ListView.separated(
+                  itemBuilder: (context, index) {
+                    final listChapter = groupedListVocabularies[index];
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 16),
+                        Text(
+                          'BAB ${listChapter[0].chapter}',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textMuted,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        const Divider(),
+                        for (var item in listChapter)
+                          VocabularyListItem(
+                            word: item.word,
+                            meaning: item.meaning,
+                            isTarget: item.isTarget,
+                            onPressed: () => handleDeleteVocabulary(item),
+                          ),
+                      ],
+                    );
+                  },
+                  separatorBuilder: (context, index) {
+                    return SizedBox(height: 12);
+                  },
+                  itemCount: groupedListVocabularies.length,
+                ),
+              )
+            else
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
+                      Icon(
+                        Icons.auto_awesome,
+                        color: AppColors.targetPink,
+                        size: 36,
+                      ),
                       SizedBox(height: 16),
                       Text(
-                        'BAB ${listChapter[0].chapter}',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textMuted,
-                          letterSpacing: 1.2,
-                        ),
+                        'Kata itu belum ada di langitmu',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      SizedBox(height: 12),
-                      const Divider(),
-                      for (var item in listChapter)
-                        VocabularyListItem(
-                          word: item.word,
-                          meaning: item.meaning,
-                          isTarget: item.isTarget,
-                          onPressed: () => handleDeleteVocabulary(item),
-                        ),
+                      SizedBox(height: 6),
+                      Text(
+                        'Coba kata lain, atau tambahkan lewat tab Tambah Kata.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
                     ],
-                  );
-                },
-                separatorBuilder: (context, index) {
-                  return SizedBox(height: 12);
-                },
-                itemCount: groupedListVocabularies.length,
+                  ),
+                ),
               ),
-            ),
         ],
       ),
     );

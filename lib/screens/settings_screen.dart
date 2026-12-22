@@ -1,11 +1,93 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hoshikotoba/providers/vocabulary_provider.dart';
+import 'package:hoshikotoba/services/settings_service.dart';
 import 'package:hoshikotoba/widgets/app_screen.dart';
+import 'package:hoshikotoba/widgets/app_snackbar.dart';
+import 'package:hoshikotoba/widgets/gradient_button.dart';
 import 'package:hoshikotoba/widgets/labeled_text_field.dart';
 import 'package:hoshikotoba/widgets/widget_settings_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hoshikotoba/theme/app_colors.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _isSaving = false;
+
+  final SettingsService settingsService = SettingsService();
+  final TextEditingController baseUrlController = TextEditingController();
+  final TextEditingController apiKeyController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    loadSettings();
+  }
+
+  @override
+  void dispose() {
+    baseUrlController.dispose();
+    apiKeyController.dispose();
+
+    super.dispose();
+  }
+
+  Future<void> loadSettings() async {
+    try {
+      final baseUrl = await settingsService.getBaseUrl();
+      final apiKey = await settingsService.getApiKey();
+
+      if (mounted) {
+        baseUrlController.text = baseUrl;
+        apiKeyController.text = apiKey;
+      }
+    } catch (e) {
+      if (mounted) {
+        showAppSnackBar(context, 'Pengaturan API gagal didapatkan', false);
+      }
+    }
+  }
+
+  Future<void> saveSettings() async {
+    if (mounted) {
+      setState(() {
+        _isSaving = true;
+      });
+    }
+
+    try {
+      if (baseUrlController.text.trim().isNotEmpty) {
+        await settingsService.setBaseUrl(baseUrlController.text.trim());
+      }
+      if (apiKeyController.text.trim().isNotEmpty) {
+        await settingsService.setApiKey(apiKeyController.text.trim());
+      }
+
+      ref.invalidate(vocabularyProvider);
+
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+
+        showAppSnackBar(context, 'Pengaturan API berhasil disimpan', true);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+
+        showAppSnackBar(context, 'Pengaturan API gagal disimpan: $e', false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +115,20 @@ class SettingsScreen extends StatelessWidget {
             LabeledTextField(
               label: 'Alamat API',
               hintText: 'https://api.kosakata.app/v1',
+              controller: baseUrlController,
             ),
             SizedBox(height: 24),
             LabeledTextField(
               label: 'API Key',
               hintText: 'password',
               isPassword: true,
+              controller: apiKeyController,
+            ),
+            SizedBox(height: 30),
+            GradientButton(
+              label: 'Simpan',
+              onTap: saveSettings,
+              isLoading: _isSaving,
             ),
             SizedBox(height: 30),
             OutlinedButton(

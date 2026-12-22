@@ -1,24 +1,30 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hoshikotoba/models/vocabulary.dart';
+import 'package:hoshikotoba/services/settings_service.dart';
 import 'package:hoshikotoba/services/vocabulary_service.dart';
 
 class VocabularyNotifier extends AsyncNotifier<List<Vocabulary>> {
-  VocabularyService get vocabularyService {
-    return VocabularyService(
-      baseUrl: dotenv.env['BASE_URL']!,
-      apiKey: dotenv.env['API_KEY']!,
-    );
+  final SettingsService settingsService = SettingsService();
+
+  Future<VocabularyService> createVocabularyService() async {
+    final baseUrl = await settingsService.getBaseUrl();
+    final apiKey = await settingsService.getApiKey();
+
+    return VocabularyService(baseUrl: baseUrl, apiKey: apiKey);
   }
 
   @override
   Future<List<Vocabulary>> build() async {
+    final vocabularyService = await createVocabularyService();
+
     final vocabularies = await vocabularyService.fetchVocabularies();
 
     return vocabularies;
   }
 
   Future<void> addVocabulary(Vocabulary newVocabulary) async {
+    final vocabularyService = await createVocabularyService();
+
     final vocabulary = await vocabularyService.createVocabulary(newVocabulary);
 
     List<Vocabulary> listVocabularies = state.value ?? [];
@@ -38,6 +44,8 @@ class VocabularyNotifier extends AsyncNotifier<List<Vocabulary>> {
   }
 
   Future<void> removeVocabulary(int id) async {
+    final vocabularyService = await createVocabularyService();
+
     await vocabularyService.deleteVocabulary(id);
 
     List<Vocabulary> listVocabularies = state.value ?? [];

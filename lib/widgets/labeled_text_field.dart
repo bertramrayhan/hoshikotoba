@@ -7,11 +7,13 @@ class LabeledTextField extends StatefulWidget {
     required this.label,
     required this.hintText,
     this.isPassword = false,
+    required this.controller,
   });
 
   final String label;
   final String hintText;
   final bool isPassword;
+  final TextEditingController controller;
 
   @override
   State<LabeledTextField> createState() => _LabeledTextFieldState();
@@ -59,6 +61,7 @@ class _LabeledTextFieldState extends State<LabeledTextField> {
                 : null,
           ),
           onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+          controller: widget.controller,
         ),
       ],
     );

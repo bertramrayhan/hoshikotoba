@@ -1,4 +1,4 @@
-package com.example.hoshikotoba
+package com.bertramrayhan.hoshikotoba
 
 import io.flutter.embedding.android.FlutterActivity
 

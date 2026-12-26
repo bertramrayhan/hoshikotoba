@@ -1,12 +1,13 @@
 class Vocabulary {
   final int? id;
   final String word, meaning;
-  final String? reading, note;
+  final String? kanji, reading, note;
   final int chapter;
   final bool isTarget;
 
   Vocabulary({
     this.id,
+    this.kanji,
     required this.word,
     this.reading,
     required this.meaning,
@@ -18,6 +19,7 @@ class Vocabulary {
   factory Vocabulary.fromJson(Map<String, dynamic> json) {
     return Vocabulary(
       id: json['id'],
+      kanji: json['kanji'],
       word: json['word'],
       reading: json['reading'],
       meaning: json['meaning'],
@@ -29,6 +31,8 @@ class Vocabulary {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
+      'kanji': kanji,
       'word': word,
       'reading': reading,
       'meaning': meaning,

@@ -127,7 +127,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       vocabulary,
     ) {
       final query = _query.toLowerCase().trim();
-      return vocabulary.word.toLowerCase().contains(query) ||
+      return (vocabulary.kanji != null ? vocabulary.kanji!.toLowerCase().contains(query) : false) || vocabulary.word.toLowerCase().contains(query) ||
           vocabulary.meaning.toLowerCase().contains(query);
     }).toList();
     final List<List<Vocabulary>> groupedListVocabularies =
@@ -208,6 +208,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         const Divider(),
                         for (var item in listChapter)
                           VocabularyListItem(
+                            kanji: item.kanji ?? '',
                             word: item.word,
                             meaning: item.meaning,
                             isTarget: item.isTarget,

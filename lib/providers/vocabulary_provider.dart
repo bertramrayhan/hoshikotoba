@@ -21,9 +21,7 @@ class VocabularyNotifier extends AsyncNotifier<VocabularyCache> {
     VocabularyCache? vocabulariesCache = await vocabularyStorageService
         .loadVocabularyCache();
 
-    if (vocabulariesCache == null) {
-      vocabulariesCache = await syncVocabularies();
-    }
+    vocabulariesCache ??= await syncVocabularies();
 
     return vocabulariesCache;
   }

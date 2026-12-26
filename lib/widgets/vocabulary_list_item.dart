@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 class VocabularyListItem extends StatelessWidget {
   const VocabularyListItem({
     super.key,
+    required this.kanji,
     required this.word,
     required this.meaning,
     this.isTarget = false,
     required this.onPressed,
   });
 
+  final String kanji;
   final String word;
   final String meaning;
   final bool isTarget;
@@ -33,10 +35,21 @@ class VocabularyListItem extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
-                        word,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
+                      if (kanji.isNotEmpty) ...[
+                        Text(
+                          kanji,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          word,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ] else
+                        Text(
+                          word,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       if (isTarget) ...[
                         SizedBox(width: 6),
                         Container(

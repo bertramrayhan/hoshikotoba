@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hoshikotoba/models/vocabulary_cache.dart';
 import 'package:hoshikotoba/providers/vocabulary_provider.dart';
 import 'package:hoshikotoba/services/settings_service.dart';
+import 'package:hoshikotoba/services/alarm_service.dart';
 import 'package:hoshikotoba/widgets/app_screen.dart';
 import 'package:hoshikotoba/widgets/app_snackbar.dart';
 import 'package:hoshikotoba/widgets/gradient_button.dart';
@@ -18,9 +19,11 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen>
+    with WidgetsBindingObserver {
   bool _isSaving = false;
   bool _isSyncing = false;
+  bool _isTimerActive = false;
 
   final formatter = DateFormat('d MMM yyyy, HH.mm', 'id_ID');
 
@@ -28,11 +31,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final TextEditingController baseUrlController = TextEditingController();
   final TextEditingController apiKeyController = TextEditingController();
 
+  final AlarmService alarmService = AlarmService();
+
   @override
   void initState() {
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
+
     loadSettings();
+    checkTimerActive();
   }
 
   @override
@@ -40,7 +48,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     baseUrlController.dispose();
     apiKeyController.dispose();
 
+    WidgetsBinding.instance.removeObserver(this);
+
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      checkTimerActive();
+    }
+
+    super.didChangeAppLifecycleState(state);
+  }
+
+  Future<void> checkTimerActive() async {
+    bool isTimerActive = await alarmService.canScheduleExactAlarms();
+
+    if (mounted) {
+      setState(() {
+        _isTimerActive = isTimerActive;
+      });
+    }
   }
 
   Future<void> loadSettings() async {
@@ -82,6 +111,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         });
 
         showAppSnackBar(context, 'Pengaturan API berhasil disimpan', true);
+
+        handleSyncVocabularies();
       }
     } catch (e) {
       if (mounted) {
@@ -212,11 +243,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             SizedBox(height: 6),
             Divider(),
             SizedBox(height: 16),
-            WidgetSettingsRow(label: 'Ganti Kata', value: 'Tiap 1 jam'),
+            WidgetSettingsRow(
+              label: 'Izin Timer',
+              value: _isTimerActive ? 'Diaktifkan' : 'Belum diaktifkan',
+              onTap: () {
+                alarmService.openExactAlarmSettings();
+              },
+            ),
             SizedBox(height: 16),
-            WidgetSettingsRow(label: 'Arti', value: 'Ketuk untuk lihat'),
+            WidgetSettingsRow(
+              label: 'Ganti Kata',
+              value: 'Tiap 15 menit',
+              onTap: () {},
+            ),
             SizedBox(height: 16),
-            WidgetSettingsRow(label: 'Pemilihan', value: 'Berbobot'),
+            WidgetSettingsRow(
+              label: 'Arti',
+              value: 'Ketuk untuk lihat',
+              onTap: () {},
+            ),
+            SizedBox(height: 16),
+            WidgetSettingsRow(
+              label: 'Pemilihan',
+              value: 'Berbobot',
+              onTap: () {},
+            ),
           ],
         ),
       ),

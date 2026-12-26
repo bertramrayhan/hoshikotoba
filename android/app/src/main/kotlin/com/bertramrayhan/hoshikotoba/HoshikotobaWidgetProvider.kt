@@ -8,8 +8,17 @@ import android.widget.RemoteViews
 import java.io.File
 import kotlin.random.Random
 import org.json.JSONObject
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.os.Build
+import android.os.SystemClock
 
 class HoshikotobaWidgetProvider : AppWidgetProvider() {
+    companion object {
+        private const val INTERVAL_MINUTES = 15L
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -58,7 +67,41 @@ class HoshikotobaWidgetProvider : AppWidgetProvider() {
                 R.id.widget_target_dot,
                 if (isTarget) View.VISIBLE else View.GONE
             )
+            views.setChronometer(
+                R.id.widget_timer,
+                SystemClock.elapsedRealtime() + INTERVAL_MINUTES * 60 * 1000,
+                null,
+                true
+            )
+
             appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+        scheduleNextUpdate(context, appWidgetIds)
+    }
+
+    private fun scheduleNextUpdate(context: Context, appWidgetIds: IntArray) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, HoshikotobaWidgetProvider::class.java).apply {
+            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val triggerAt = System.currentTimeMillis() + INTERVAL_MINUTES * 60 * 1000
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
+            val showIntent = PendingIntent.getActivity(
+                context, 1,
+                Intent(context, MainActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            alarmManager.setAlarmClock(
+                AlarmManager.AlarmClockInfo(triggerAt, showIntent),
+                pendingIntent
+            )
+        } else {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
         }
     }
 }

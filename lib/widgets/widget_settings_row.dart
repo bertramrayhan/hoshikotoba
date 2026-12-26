@@ -6,15 +6,17 @@ class WidgetSettingsRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    required this.onTap,
   });
 
   final String label;
   final String value;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {},
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

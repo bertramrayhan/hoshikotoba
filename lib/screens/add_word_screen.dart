@@ -8,6 +8,7 @@ import 'package:hoshikotoba/widgets/labeled_dropdown_button.dart';
 import 'package:hoshikotoba/widgets/labeled_round_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hoshikotoba/theme/app_colors.dart';
+import 'package:hoshikotoba/models/vocabulary_cache.dart';
 
 class AddWordScreen extends ConsumerStatefulWidget {
   const AddWordScreen({super.key});
@@ -65,7 +66,9 @@ class _AddWordScreenState extends ConsumerState<AddWordScreen> {
       );
 
       try {
-        await ref.read(vocabularyProvider.notifier).addVocabulary(newVocabulary);
+        await ref
+            .read(vocabularyProvider.notifier)
+            .addVocabulary(newVocabulary);
 
         if (mounted) {
           _formKey.currentState!.reset();
@@ -92,6 +95,22 @@ class _AddWordScreenState extends ConsumerState<AddWordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AsyncValue<VocabularyCache> vocabularyCacheAsync = ref.watch(
+      vocabularyProvider,
+    );
+
+    final VocabularyCache? vocabularyCache = vocabularyCacheAsync.value;
+
+    List<Vocabulary> listVocabularies;
+    if (vocabularyCache != null) {
+      listVocabularies = vocabularyCache.vocabularies;
+    } else {
+      listVocabularies = [];
+    }
+
+    List<int> listChaptersVocabulary = listVocabularies.isEmpty
+        ? [1]
+        : listVocabularies.map((e) => e.chapter).toSet().toList()..sort();
 
     return AppScreen(
       child: Column(
@@ -128,7 +147,7 @@ class _AddWordScreenState extends ConsumerState<AddWordScreen> {
               LabeledDropdownButton(
                 label: 'Bab',
                 value: _selectedChapter,
-                items: [1, 2, 3, 4, 5, 6, 7],
+                items: listChaptersVocabulary,
                 onChanged: (value) {
                   setState(() {
                     _selectedChapter = value ?? _selectedChapter;

@@ -16,7 +16,8 @@ import android.os.SystemClock
 
 class HoshikotobaWidgetProvider : AppWidgetProvider() {
     companion object {
-        private const val INTERVAL_MINUTES = 15L
+        private const val INTERVAL_MINUTES = 10L
+        private const val BACKUP_DELAY_MINUTES = 2L
     }
 
     override fun onUpdate(
@@ -79,29 +80,62 @@ class HoshikotobaWidgetProvider : AppWidgetProvider() {
         scheduleNextUpdate(context, appWidgetIds)
     }
 
-    private fun scheduleNextUpdate(context: Context, appWidgetIds: IntArray) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    private fun createUpdatePendingIntent(
+        context: Context,
+        appWidgetIds: IntArray,
+        requestCode: Int
+    ): PendingIntent {
         val intent = Intent(context, HoshikotobaWidgetProvider::class.java).apply {
             action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
         }
-        val pendingIntent = PendingIntent.getBroadcast(
-            context, 0, intent,
+
+        return PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val triggerAt = System.currentTimeMillis() + INTERVAL_MINUTES * 60 * 1000
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
+    }
+
+    private fun scheduleNextUpdate(context: Context, appWidgetIds: IntArray) {
+        val alarmManager =
+            context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+        val now = System.currentTimeMillis()
+        val triggerAt = now + INTERVAL_MINUTES * 60 * 1000
+        val pendingIntent = createUpdatePendingIntent(context, appWidgetIds, 0)
+
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            alarmManager.canScheduleExactAlarms()
+        ) {
             val showIntent = PendingIntent.getActivity(
-                context, 1,
+                context,
+                1,
                 Intent(context, MainActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+
             alarmManager.setAlarmClock(
                 AlarmManager.AlarmClockInfo(triggerAt, showIntent),
                 pendingIntent
             )
         } else {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAt,
+                pendingIntent
+            )
         }
+
+        val backupTriggerAt =
+            now + (INTERVAL_MINUTES + BACKUP_DELAY_MINUTES) * 60 * 1000
+
+        alarmManager.setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            backupTriggerAt,
+            createUpdatePendingIntent(context, appWidgetIds, 2)
+        )
     }
 }
